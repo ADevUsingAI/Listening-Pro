@@ -1,4 +1,4 @@
-const CACHE_NAME = 'listening-pro-shell-v3';
+const CACHE_NAME = 'listening-pro-shell-v4';
 const APP_SHELL = ['./','./index.html','./app.js','./app.css','./manifest.webmanifest','./assets/icons/icon.svg','./assets/icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
