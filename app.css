@@ -1734,3 +1734,19 @@ textarea{max-width:100%;overscroll-behavior:contain}
 
 
 
+
+/* Liquid Glass visual system: translucent cards, luminous edges and soft ambient color. */
+:root{--glass-surface:rgba(255,255,255,.58);--glass-line:rgba(255,255,255,.78);--glass-shadow:0 18px 48px rgba(52,66,124,.11),inset 0 1px 0 rgba(255,255,255,.82);}
+body{background:radial-gradient(80% 48% at 6% 2%,rgba(255,255,255,.98),transparent 70%),radial-gradient(58% 42% at 100% 20%,rgba(205,195,255,.45),transparent 72%),radial-gradient(55% 50% at 5% 100%,rgba(191,225,255,.48),transparent 70%),linear-gradient(145deg,#edf2ff 0%,#e6eaff 48%,#e9f5ff 100%);background-attachment:fixed;}
+.glass{background:var(--glass-surface);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);}
+.glass:before{background:linear-gradient(140deg,rgba(255,255,255,.52),rgba(255,255,255,.04) 52%,rgba(208,217,255,.13));}
+header .glass{background:rgba(255,255,255,.66);border-color:rgba(255,255,255,.86);box-shadow:0 10px 34px rgba(48,61,112,.12),inset 0 1px 0 rgba(255,255,255,.94);}
+.sheet{background:rgba(248,250,255,.78)!important;backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border:1px solid rgba(255,255,255,.82);}
+#reviewScriptArea{background:rgba(255,255,255,.48)!important;}
+#customModalBox{background:rgba(255,255,255,.84);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.88);}
+#settingsModalBg,#reviewModalBg,#customModalBg{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+#dataInput{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 2px rgba(54,68,118,.04);}
+button.spring{box-shadow:0 5px 18px rgba(70,92,160,.08);}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(70,132,255,.48);outline-offset:3px;}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.sheet,#customModalBox{background:rgba(255,255,255,.95)!important;}}
+@media(prefers-reduced-transparency:reduce){.glass,.sheet,#customModalBox{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.94);}}
