@@ -11,31 +11,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; font-src 'self' data:; form-action 'self'">
 <meta name="description" content="Listening Pro: 英語リスニング学習アプリ。自分の問題データで演習・採点・復習ができます。">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="./assets/icons/icon-standard.svg">
+<link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="167x167" href="./assets/icons/apple-touch-icon-ipad.png">
 <title>Listening Pro</title>
 
 
-  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./app.css">
 </head>
 <body class="min-h-[100dvh] flex flex-col overflow-x-hidden">
-
-<!-- ログイン -->
-<div id="loginOverlay" class="fixed inset-0 z-[100] flex flex-col justify-center items-center bg-slate-100/80 backdrop-blur-xl"
-     style="padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);">
-  <div class="bg-white/95 p-7 rounded-[24px] w-[90%] max-w-sm shadow-2xl border border-white/60 flex flex-col items-center">
-    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-[18px] flex items-center justify-center text-white font-black text-3xl shadow-lg mb-5">L</div>
-    <h1 class="text-2xl font-extrabold text-slate-800 mb-1">Listening Pro</h1>
-    <p class="text-xs text-slate-500 mb-7">IDを入力してください</p>
-    <input type="text" id="userIdInput" placeholder="User ID" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
-           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 mb-4 outline-none focus:border-blue-500 font-mono text-center text-slate-700 font-bold">
-    <button id="loginBtn" class="w-full bg-[#007aff] text-white font-bold py-3.5 rounded-xl shadow-lg mb-4 spring">ログイン</button>
-    <div class="w-full flex items-center gap-2 my-2 opacity-40"><div class="flex-grow h-px bg-slate-400"></div><span class="text-[10px] font-black text-slate-500">OR</span><div class="flex-grow h-px bg-slate-400"></div></div>
-    <button id="guestBtn" class="w-full bg-white text-slate-600 font-bold py-3.5 rounded-xl shadow-sm border border-slate-200 spring">ゲストとして試す</button>
-  </div>
-</div>
 
 <!-- ヘッダー -->
 <header class="fixed top-2 left-2 right-2 z-50" style="top:calc(8px + var(--safe-top));">
@@ -50,14 +33,9 @@
       <span id="globalSpeedVal" class="font-mono font-bold text-blue-600 w-9 text-right">1.0x</span>
     </div>
     <div class="flex items-center gap-1.5">
-      <div id="accountStatusPill" class="hidden items-center space-x-1.5 bg-white/60 px-3 py-1.5 rounded-full text-xs">
-        <span id="planDisplay" class="font-bold text-indigo-600"></span><span class="text-slate-300">|</span>
-        <span class="text-slate-500">残:</span><span id="creditDisplay" class="font-black text-slate-800"></span>
-      </div>
-      <button id="homeBtn" class="hidden bg-white/70 text-slate-600 p-2.5 rounded-full spring">🏠</button>
+      <button id="homeBtn" class="bg-white/70 text-slate-600 p-2.5 rounded-full spring">🏠</button>
       <button id="settingsBtn" class="hidden bg-white/70 text-slate-600 p-2.5 rounded-full spring">⚙️</button>
-      <button id="logoutBtn" class="hidden bg-slate-100 text-slate-600 font-bold px-3 py-2 rounded-full text-xs spring">ログアウト</button>
-    </div>
+      </div>
   </div>
 </header>
 
@@ -70,16 +48,17 @@
   <div class="glass rounded-[24px] p-5 flex items-center justify-between gap-4">
     <div class="flex items-center space-x-4">
       <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shrink-0">G</div>
-      <div><h3 class="font-bold text-slate-800 text-base">問題作成AI (Gemini)</h3><p class="text-xs text-slate-500">長野県型入試問題を自動生成</p></div>
+      <div><h3 class="font-bold text-slate-800 text-base">リスニング問題作成AI</h3><p class="text-xs text-slate-500">スクリプト・設問データを作成</p></div>
     </div>
-    <a href="https://gemini.google.com/gem/16191J3m6-vRc2WCqNC0wJCFQplKZBZ0s" target="_blank" rel="noopener noreferrer" class="btn text-center bg-white/70 text-indigo-600 font-bold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center spring">Gemを開く</a>
+    <a href="https://gemini.google.com/gem/16191J3m6-vRc2WCqNC0wJCFQplKZBZ0s?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn text-center bg-white/70 text-indigo-600 font-bold px-5 py-2.5 rounded-xl text-sm flex items-center justify-center spring">AIで作成</a>
   </div>
   <div class="glass rounded-[24px] p-6">
     <h2 class="text-xl font-bold text-slate-800 mb-2">Data Input</h2>
-    <p class="text-sm text-slate-500 mb-5">Base64またはN-Formatのテキストを貼り付けてください。</p>
+    <p class="text-sm text-slate-500 mb-5">Base64、またはN-Formatのテキストを貼り付けてください。ログイン不要・回数制限なしで利用できます。</p>
     <button id="pasteBtn" class="w-full mb-4 bg-white/60 text-blue-600 border border-white font-bold py-3 px-6 rounded-xl shadow-sm flex justify-center items-center spring">クリップボードからペースト</button>
     <textarea aria-label="問題データ" id="dataInput" placeholder="テキストをここに入力..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
               class="w-full h-32 bg-white/50 border border-white/60 rounded-xl p-4 font-mono text-slate-600 resize-none outline-none focus:ring-2 focus:ring-blue-300"></textarea>
+    <p class="mt-2 text-xs text-slate-500 leading-relaxed">複数の登場人物は話者ごとに声を切り替えます。性別を確実に指定するには、#DIA の4項目目に male または female を追加してください。</p>
     <button id="startTestBtn" class="w-full mt-6 bg-[#007aff] text-white font-bold py-3.5 rounded-xl shadow-lg opacity-50 cursor-not-allowed flex justify-center items-center spring">テストを開始</button>
   </div>
 </div>
@@ -165,11 +144,7 @@
       </div>
     </div>
     <div class="p-5 space-y-5 overflow-y-auto">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex-grow"><p class="font-bold text-slate-800 text-sm">自動ログイン</p><p class="text-xs text-slate-500 mt-0.5">次回起動時にIDを保持します</p></div>
-        <label class="switch"><input type="checkbox" id="settingAutoLogin"><span class="slider-t"></span></label>
-      </div>
-      <div class="h-px bg-slate-100"></div>
+      <div class="rounded-2xl bg-blue-50/80 border border-blue-100 p-4"><p class="font-bold text-sm text-slate-800 mb-1">端末標準の読み上げ音声</p><p class="text-xs leading-relaxed text-slate-600">外部TTSや有料APIは使わず、端末にインストールされた英語音声から高品質な声を優先して選びます。声の種類・発音品質はOSとブラウザーによって異なります。</p></div>
       <div>
         <div class="flex justify-between items-center mb-1"><p class="font-bold text-slate-800 text-sm">デフォルト読み上げ速度</p><span id="settingSpeedVal" class="font-mono font-bold text-blue-600 text-sm">1.0x</span></div>
         <input type="range" id="settingSpeed" min="0.7" max="1.8" step="0.1" value="1.0">
@@ -179,7 +154,7 @@
   </div>
 </div>
 
-  <script src="./assets/js/app.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
 
