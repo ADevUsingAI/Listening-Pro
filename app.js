@@ -97,8 +97,11 @@ const speech = {
     if (!this.synth) return;
     const load = () => {
       try {
-        const v = this.synth.getVoices() || [];
-        if (v.length) this.voices = v;
+        const available = this.synth.getVoices() || [];
+        if (available.length) {
+          this.voices = available;
+          if (state.data) this.buildVoiceMap(collectSpeakersFromAllData());
+        }
       } catch(e){}
     };
     load();
@@ -193,8 +196,8 @@ const speech = {
       let pool = gender === 'f' ? female : gender === 'm' ? male : all;
       if (!pool.length) pool = all;
       let voice = pool.find(v => !used.has(v.voiceURI || v.name));
-      if (!voice) voice = all.find(v => !used.has(v.voiceURI || v.name));
       let pitch = 1;
+      // Reuse a same-gender voice with a modest pitch change before using another gender.
       if (!voice && pool.length) {
         voice = pool[index % pool.length];
         const cycle = Math.floor(index / pool.length);
@@ -373,6 +376,9 @@ function inferSpeakerGender(label){
   if (/^(male|man|boy|男性|男)[\s:_-]+/.test(v)) return 'm';
   if (/[\s(_:-](female|woman|girl|f|女性|女)\)?$/.test(v)) return 'f';
   if (/[\s(_:-](male|man|boy|m|男性|男)\)?$/.test(v)) return 'm';
+  // Common English first names are a fallback heuristic, not a substitute for explicit metadata.
+  if (/^(alice|anna|amy|ava|charlotte|chloe|claire|daisy|ella|emily|emma|grace|hannah|isabella|jane|jessica|julia|laura|lily|lucy|maria|mary|megan|mia|natalie|olivia|rachel|sarah|sophie|zoe)(?:\s+\d+)?$/.test(v)) return 'f';
+  if (/^(aaron|adam|alex|andrew|ben|benjamin|charles|chris|daniel|david|edward|ethan|george|henry|jack|james|john|joseph|liam|lucas|mark|matthew|michael|noah|oliver|peter|robert|sam|thomas|william)(?:\s+\d+)?$/.test(v)) return 'm';
   return null;
 }
 
@@ -684,6 +690,7 @@ function initializeApp(){
       state.review.isPlaying = false;
     }
   });
+  validateInput();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeApp);
