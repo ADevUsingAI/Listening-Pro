@@ -363,8 +363,8 @@ function cleanTextForTTS(text, isJa){
 ============================================================ */
 function normalizeGender(value){
   const v = String(value || '').trim().toLowerCase();
-  if (/^(f|female|woman|girl|女性|女)$/.test(v)) return 'f';
-  if (/^(m|male|man|boy|男性|男)$/.test(v)) return 'm';
+  if (/^(f|female|woman|girl|ms|mrs|miss|女性|女)$/.test(v)) return 'f';
+  if (/^(m|male|man|boy|mr|sir|男性|男)$/.test(v)) return 'm';
   return null;
 }
 
@@ -372,23 +372,23 @@ function inferSpeakerGender(label){
   const v = String(label || '').trim().toLowerCase();
   if (/^(f|f\d+|female|woman|girl|ms|mrs|miss|女性|女)(?:[\s_-]*\d+)?$/.test(v)) return 'f';
   if (/^(m|m\d+|male|man|boy|mr|sir|男性|男)(?:[\s_-]*\d+)?$/.test(v)) return 'm';
-  if (/^(female|woman|girl|女性|女)[\s:_-]+/.test(v)) return 'f';
-  if (/^(male|man|boy|男性|男)[\s:_-]+/.test(v)) return 'm';
+  if (/^(female|woman|girl|ms\.?|mrs\.?|miss|女性|女)[\s:_-]+/.test(v)) return 'f';
+  if (/^(male|man|boy|mr\.?|sir|男性|男)[\s:_-]+/.test(v)) return 'm';
   if (/[\s(_:-](female|woman|girl|f|女性|女)\)?$/.test(v)) return 'f';
   if (/[\s(_:-](male|man|boy|m|男性|男)\)?$/.test(v)) return 'm';
   // Common English first names are a fallback heuristic, not a substitute for explicit metadata.
   if (/^(alice|anna|amy|ava|charlotte|chloe|claire|daisy|ella|emily|emma|grace|hannah|isabella|jane|jessica|julia|laura|lily|lucy|maria|mary|megan|mia|natalie|olivia|rachel|sarah|sophie|zoe)(?:\s+\d+)?$/.test(v)) return 'f';
-  if (/^(aaron|adam|alex|andrew|ben|benjamin|charles|chris|daniel|david|edward|ethan|george|henry|jack|james|john|joseph|liam|lucas|mark|matthew|michael|noah|oliver|peter|robert|sam|thomas|william)(?:\s+\d+)?$/.test(v)) return 'm';
+  if (/^(aaron|adam|alex|andrew|ben|benjamin|charles|chris|daniel|david|edward|ethan|george|henry|jack|james|john|joseph|liam|lucas|mark|matthew|michael|noah|oliver|peter|robert|sam|thomas|tom|william)(?:\s+\d+)?$/.test(v)) return 'm';
   return null;
 }
 
 function parseSpeakerDescriptor(rawLabel, explicitGender){
   let label = String(rawLabel || '').trim();
   let gender = normalizeGender(explicitGender) || inferSpeakerGender(label);
-  let match = label.match(/^(female|woman|girl|女性|女|male|man|boy|男性|男|f|m)[\s:_-]+(.+)$/i);
+  let match = label.match(/^(female|woman|girl|ms\.?|mrs\.?|miss|女性|女|male|man|boy|mr\.?|sir|男性|男|f|m)[\s:_-]+(.+)$/i);
   if (match) { gender = gender || normalizeGender(match[1]); label = match[2].trim(); }
   else {
-    match = label.match(/^(.+?)[\s(_:-]+(female|woman|girl|女性|女|male|man|boy|男性|男|f|m)\)?$/i);
+    match = label.match(/^(.+?)[\s(_:-]+(female|woman|girl|ms\.?|mrs\.?|miss|女性|女|male|man|boy|mr\.?|sir|男性|男|f|m)\)?$/i);
     if (match) { gender = gender || normalizeGender(match[2]); label = match[1].trim(); }
   }
   return { key:label || String(rawLabel || '').trim(), gender:gender || null };
