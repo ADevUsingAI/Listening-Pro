@@ -480,9 +480,10 @@ function parseNFormat(inputStr){
         else if (line.startsWith('#DIA:')){
           const p = line.substring(5).split('|');
           if (p.length >= 2){
+            const descriptor = parseSpeakerDescriptor(p[0], p[3] || '');
             q.dialogue.push({
-              speaker: parseSpeakerDescriptor(p[0], p[3] || '').key,
-              gender: parseSpeakerDescriptor(p[0], p[3] || '').gender,
+              speaker: descriptor.key,
+              gender: descriptor.gender,
               text: p[1].trim(),
               ja: p[2] ? p[2].trim() : ""
             });
@@ -513,7 +514,8 @@ function parseNFormat(inputStr){
     if (!data.questions.length) throw new Error("データがありません。");
     return data;
   } catch(e){
-    throw new Error("解読失敗。正しいデータか確認してください。");
+    // Preserve actionable validation errors instead of hiding every parser failure.
+    throw (e instanceof Error ? e : new Error("問題データを解読できませんでした。形式を確認してください。"));
   }
 }
 
