@@ -1,77 +1,54 @@
 # Listening Pro
 
-Listening Pro は GitHub Pages で公開する静的 PWA です。バックエンド不要・外部 API 依存なし・ブラウザの `speechSynthesis` を利用して音声を再生します。
+ログイン不要・無料・回数制限なしで利用できる英語リスニング演習PWAです。GitHub Pagesで公開できます。
 
-このリポジトリは、GitHub Pages にそのままデプロイできる最終公開版を想定しています。ユーザー認証は `data/users.csv` の ID 照合方式で行い、サーバー処理は不要です。
+## 機能
+- アカウント登録・ログイン・ID・クレジット不要
+- アプリ内の利用回数制限なし
+- N-Format / Base64の問題データ読み込み
+- 選択問題・並べ替え問題、表・SVG図の表示
+- 音声シーケンス再生、速度調整、採点、スクリプト復習
+- 外部TTS API・有料API・サーバー不要。端末標準のSpeechSynthesisを使用
+- Service Workerによるアプリ本体のオフライン対応
+- iPhone Safariを含むモバイルブラウザー向けPWA
 
-## 主要仕様
+## スピーカーと性別指定
+端末にインストールされた英語音声のうち、Enhanced / Premium / Siri / Naturalなどの名称を優先して割り当てます。音声の品質情報はブラウザーから統一形式で取得できないため、音声名・言語・ローカル音声かどうかを基準に優先順位を付けます。
 
-- GitHub Pages で動作する静的サイト
-- ログインは ID のみで管理
-- `data/users.csv` からユーザー情報を読み込み
-- `Plan` が `Pro` / `Plus` / `Premium` / `VIP` なら無制限扱い
-- TTS は端末の `speechSynthesis` を使う
-- iPhone Safari でもユーザー操作後に再生を開始する設計
-
-## ルール
-
-- `ID` 列に ID を置く
-- `Credits` 列に残数を置く
-- `Plan` 列に `Free` / `Pro` などのプラン名を置く
-- `D` 列以降はメモ列として無視
-
-## CSV 例
-
-```csv
-ID,Credits,Plan
-admin123,15,Free
-demo-user,10,Free
-pro-user,0,Pro
-```
-
-## GitHub Pages へのデプロイ
-
-1. このリポジトリを GitHub に push する
-2. GitHub の `Settings` → `Pages` に移動する
-3. `Deploy from a branch` を選択する
-4. `Branch: main`、`Folder: / (root)` を選択する
-5. 保存後、数分で公開 URL が有効になる
-
-公開 URL の形式は次のとおりです。
+話者IDがF / Female / Womanなど、またはM / Male / Manなどの場合は自動判定します。ただしA / B / Speaker 1などの中立IDは音声だけから性別を断定できません。確実に指定する場合は、従来の形式に4項目目を追加してください。
 
 ```text
-https://<username>.github.io/Listening-Pro/
+#DIA:A|Hello. How are you?|こんにちは。元気ですか？|female
+#DIA:B|I'm fine, thank you.|元気です。ありがとう。|male
 ```
 
-## ローカル実行
+従来の `#DIA:話者|英文|日本語訳` 形式もそのまま使えます。端末に指定性別の英語音声がない場合は、利用可能な別の英語音声にフォールバックします。
 
+## PWAとして公開
+GitHubの `Settings` → `Pages` で `Deploy from a branch`、`main`、`/ (root)` を選択してください。
+
+公開URL: `https://<username>.github.io/Listening-Pro/`
+
+iPhoneではSafariで公開URLを開き、共有メニューから「ホーム画面に追加」を選択します。
+
+## ローカル実行
 ```bash
 python3 -m http.server 8000
 ```
+その後 `http://localhost:8000` を開きます。
 
-その後、ブラウザで `http://localhost:8000` を開いて動作確認できます。
-
-## ディレクトリ構成
-
+## ディレクトリ
 ```text
 Listening-Pro/
-├─ index.html
-├─ app.js
-├─ styles.css
-├─ sw.js
-├─ manifest.webmanifest
-├─ data/
-│  └─ users.csv
-├─ assets/
-│  └─ favicon/
-├─ README.md
-└─ LICENSE
+├── index.html
+├── app.js
+├── app.css
+├── sw.js
+├── manifest.webmanifest
+└── assets/icons/
+    ├── icon.svg
+    └── apple-touch-icon.png
 ```
 
-## 補足
-
-- このアプリは GitHub Pages 向けに設計されています。
-- バックエンドやサーバー側スクリプトは不要です。
-- 外部 API なしで動作するため、公開設定がシンプルです。
-- Safari ではユーザー操作後に音声再生が始まるようにしているため、ボタン操作が必須です。
-
+## 制約
+「無制限」は本アプリ内にログイン・クレジット・回数制限を設けない意味です。GitHub Pagesの帯域・ブラウザー・端末ストレージ・OSの音声エンジン自体の制限は受けます。また、端末標準TTSの声・品質・性別の選択肢は端末ごとに異なります。
