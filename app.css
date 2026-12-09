@@ -1371,8 +1371,6 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:not-allowed;opacity:.48;filter:saturate(.6)}
 :focus-visible{outline:3px solid var(--lp-focus);outline-offset:3px}
-#loginOverlay{background:rgba(233,240,251,.82);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
-#loginOverlay>div{box-shadow:0 22px 60px rgba(31,58,108,.13),inset 0 1px 0 rgba(255,255,255,.9)}
 header .glass{box-shadow:0 8px 28px rgba(38,60,98,.10),inset 0 1px 0 rgba(255,255,255,.72)}
 button.spring{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
 button.spring:active{transform:scale(.975)}
@@ -1387,7 +1385,7 @@ textarea{max-width:100%;overscroll-behavior:contain}
 #questionArea button{min-height:48px}
 .glass,.sheet,#customModalBox{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.94)}}
-@media (max-width:420px){header .glass{gap:.45rem;padding:.5rem}.glass.rounded-\[24px\]{border-radius:20px}.glass.p-6{padding:1.15rem}#accountStatusPill{padding:.35rem .55rem;font-size:11px}#globalSpeed{width:4.6rem}}
+@media (max-width:420px){header .glass{gap:.45rem;padding:.5rem}.glass.rounded-\[24px\]{border-radius:20px}.glass.p-6{padding:1.15rem}#globalSpeed{width:4.6rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
