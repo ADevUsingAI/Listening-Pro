@@ -5,7 +5,7 @@
 /* ============================================================
    設定
 ============================================================ */
-const DEFAULT_SETTINGS = { autoLogin:true, defaultSpeed:1.0 };
+const DEFAULT_SETTINGS = { defaultSpeed:1.0 };
 function loadSettings(){
   try {
     const r = localStorage.getItem('n_app_settings');
@@ -16,104 +16,6 @@ function saveSettings(s){
   try { localStorage.setItem('n_app_settings', JSON.stringify(s)); } catch(e){}
 }
 const appSettings = loadSettings();
-
-/* Static-host account model. CSV and balances are public/client-side, not security controls. */
-let currentAccount = null;
-let usersCsvPromise = null;
-const USER_CSV_URL = './data/users.csv';
-function localDateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-
-function parseCsvRows(text){
-  const rows=[]; let row=[], cell='', quoted=false;
-  const input=String(text||'').replace(/^\uFEFF/,'');
-  for(let i=0;i<input.length;i++){
-    const ch=input[i];
-    if(quoted){
-      if(ch=='"' && input[i+1]=='"'){cell+='"';i++;}
-      else if(ch=='"') quoted=false;
-      else cell+=ch;
-    } else if(ch=='"' && cell==='') quoted=true;
-    else if(ch===','){row.push(cell);cell='';}
-    else if(ch==='\n' || ch==='\r'){
-      if(ch==='\r' && input[i+1]==='\n') i++;
-      row.push(cell);cell='';
-      if(row.some(v=>String(v).trim()!=='')) rows.push(row);
-      row=[];
-    } else cell+=ch;
-  }
-  if(cell!=='' || row.length){row.push(cell);if(row.some(v=>String(v).trim()!==''))rows.push(row);}
-  return rows;
-}
-
-async function loadUsersCsv(){
-  if(usersCsvPromise) return usersCsvPromise;
-  usersCsvPromise=(async()=>{
-    const url=new URL(USER_CSV_URL,document.baseURI);
-    try{
-      const res=await fetch(url.href,{cache:'no-store',credentials:'omit',redirect:'error'});
-      if(!res.ok) throw new Error('CSV HTTP '+res.status);
-      const raw=await res.text();
-      const rows=parseCsvRows(raw);
-      if(!rows.length) return {users:[],ok:true};
-      const first=rows[0].slice(0,3).map(v=>String(v||'').trim().toLowerCase());
-      const hasHeader=first[0]==='id' || first[0]==='user id' || first[1]==='credits' || first[2]==='plan';
-      const records=hasHeader?rows.slice(1):rows;
-      const users=[]; const ids=new Set();
-      for(const cells of records){
-        const id=String(cells[0]??'').trim();
-        if(!id || ids.has(id)) continue;
-        const rawCredits=String(cells[1]??'0').trim();
-        const plan=String(cells[2]??'Free').trim()||'Free';
-        const isPro=plan.toUpperCase()==='PRO';
-        const numeric=Number(rawCredits);
-        const credits=isPro?Infinity:(Number.isFinite(numeric)?Math.max(0,Math.floor(numeric)):0);
-        users.push({id,plan,credits,isPro}); ids.add(id);
-      }
-      return {users,ok:true};
-    }catch(error){
-      usersCsvPromise=null;
-      return {users:[],ok:false,error};
-    }
-  })();
-  return usersCsvPromise;
-}
-
-function accountStorageKey(id){return 'listening-pro:account:'+encodeURIComponent(String(id));}
-function readRemainingCredits(user){
-  if(user.isPro) return Infinity;
-  try{
-    const key=accountStorageKey(user.id),raw=localStorage.getItem(key);
-    if(raw){
-      const saved=JSON.parse(raw);
-      if(Number(saved.baseCredits)===user.credits && Number.isFinite(Number(saved.remaining)))
-        return Math.max(0,Math.min(user.credits,Math.floor(Number(saved.remaining))));
-    }
-  }catch(e){}
-  return user.credits;
-}
-function writeRemainingCredits(){
-  if(!currentAccount || currentAccount.isPro || currentAccount.mode==='guest') return;
-  try{localStorage.setItem(accountStorageKey(currentAccount.id),JSON.stringify({baseCredits:currentAccount.credits,remaining:currentAccount.remaining}));}catch(e){}
-}
-function displayCredits(){
-  if(!currentAccount) return '0';
-  if(currentAccount.isPro) return '無限';
-  return String(Math.max(0,currentAccount.remaining??0));
-}
-function persistOfflineAccount(){
-  if(!currentAccount || currentAccount.mode!=='user') return;
-  try{
-    localStorage.setItem('listening-pro:last-account',JSON.stringify({id:currentAccount.id,plan:currentAccount.plan,credits:currentAccount.credits,isPro:currentAccount.isPro,remaining:currentAccount.remaining}));
-  }catch(e){}
-}
-function restoreOfflineAccount(id){
-  try{
-    const c=JSON.parse(localStorage.getItem('listening-pro:last-account')||'null');
-    if(c && c.id===id){currentAccount={...c,mode:'user',offline:true};return true;}
-  }catch(e){}
-  return false;
-}
-
 
 /* ============================================================
    状態
@@ -233,9 +135,10 @@ const speech = {
     });
     const score = v => {
       let s = 0; const n = (v.name || '').toLowerCase();
-      if (/enhanced|premium/.test(n)) s += 1000;
-      if (/neural|natural/.test(n)) s += 800;
-      if (/siri/.test(n)) s += 600;
+      if (/enhanced/.test(n)) s += 1400;
+      if (/premium/.test(n)) s += 1300;
+      if (/siri/.test(n)) s += 1100;
+      if (/neural|natural/.test(n)) s += 1000;
       if (/samantha/.test(n)) s += 500;
       if (/alex\b/.test(n)) s += 480;
       if (/daniel/.test(n)) s += 460;
@@ -262,55 +165,47 @@ const speech = {
 
   guessGenderFromName(name){
     const n = String(name || '').toLowerCase();
-    const f = ['samantha','karen','moira','tessa','fiona','serena','zoe','victoria','allison','ava','susan','joanna','salli','kendra','kimberly','amy','emma','nicole','catherine','alice','anna','daria','ellen','helena','ioana','joana','lana','laura','marie','martha','melina','milena','monica','nora','paulina','sara','shelley','tina','female','woman','girl'];
-    const m = ['alex','daniel','fred','tom','oliver','arthur','nathan','evan','matthew','joey','justin','brian','russell','eric','ryan','rishi','aaron','eddy','gordon','jacques','martin','ralph','reed','thomas','xander','hattori','male','man','boy'];
+    const f = ['samantha','karen','moira','tessa','fiona','serena','zoe','victoria','allison','ava','susan','joanna','salli','kendra','kimberly','amy','emma','nicole','catherine','alice','anna','daria','ellen','helena','laura','marie','martha','melina','monica','nora','paulina','sara','tina','aria','jenny','female','woman','girl'];
+    const m = ['alex','daniel','fred','tom','oliver','arthur','nathan','evan','matthew','joey','justin','brian','russell','eric','ryan','rishi','aaron','eddy','gordon','martin','thomas','xander','liam','noah','james','john','david','michael','male','man','boy'];
     for (const t of f) if (n.indexOf(t) !== -1) return 'f';
     for (const t of m) if (n.indexOf(t) !== -1) return 'm';
     return 'u';
   },
 
   /* ---- speechSynthesis 用 voiceMap 構築 ---- */
-  buildVoiceMap(speakerKeys){
+  buildVoiceMap(speakerProfiles){
     const all = this.getEnglishVoices();
-    const pools = { all, f: [], m: [] };
-    for (const v of all){
-      const g = this.guessGenderFromName(v.name);
-      if (g === 'f') pools.f.push(v);
-      else if (g === 'm') pools.m.push(v);
+    const female = all.filter(v => this.guessGenderFromName((v.name || '') + ' ' + (v.voiceURI || '')) === 'f');
+    const male = all.filter(v => this.guessGenderFromName((v.name || '') + ' ' + (v.voiceURI || '')) === 'm');
+    const profiles = new Map();
+    for (const item of (speakerProfiles || [])) {
+      const p = typeof item === 'string' ? parseSpeakerDescriptor(item) : item;
+      if (!p || !p.key) continue;
+      const old = profiles.get(p.key);
+      if (!old || (!old.gender && p.gender)) profiles.set(p.key, {key:p.key,gender:p.gender || null});
     }
-    const keys = Array.from(new Set(speakerKeys || [])).filter(k => k && k !== 'JA' && k !== 'Q_JA');
-    const ordered = ['N','Q'].filter(k => keys.indexOf(k) !== -1)
-      .concat(keys.filter(k => ['N','Q'].indexOf(k) === -1));
-
+    if (!profiles.has('N')) profiles.set('N', {key:'N',gender:null});
     const map = {};
     const used = new Set();
-    let counter = 0;
-    for (const spk of ordered){
-      if (map[spk]) continue;
-      const hint = /^(w|f|woman|girl|female|ms|mrs|miss|sister|mother|mom|she|her|女)/i.test(spk) ? 'f'
-                 : /^(m|man|boy|male|mr|sir|brother|father|dad|he|him|男)/i.test(spk) ? 'm' : null;
-      let pool = pools.all;
-      if (hint === 'f' && pools.f.length) pool = pools.f;
-      else if (hint === 'm' && pools.m.length) pool = pools.m;
-      if (!pool.length) pool = pools.all;
-
-      let chosen = pool.find(v => !used.has(v.voiceURI)) || null;
-      let pitch = 1.0;
-      if (!chosen && pool.length){
-        const cycle = Math.floor(counter / pool.length);
-        const within = counter % pool.length;
-        chosen = pool[within];
-        if (cycle === 1) pitch = 1.15;
-        else if (cycle === 2) pitch = 0.85;
-        else if (cycle >= 3) pitch = (cycle % 2 === 1) ? 1.20 : 0.80;
+    let index = 0;
+    for (const p of profiles.values()) {
+      const gender = p.gender || inferSpeakerGender(p.key);
+      let pool = gender === 'f' ? female : gender === 'm' ? male : all;
+      if (!pool.length) pool = all;
+      let voice = pool.find(v => !used.has(v.voiceURI || v.name));
+      if (!voice) voice = all.find(v => !used.has(v.voiceURI || v.name));
+      let pitch = 1;
+      if (!voice && pool.length) {
+        voice = pool[index % pool.length];
+        const cycle = Math.floor(index / pool.length);
+        pitch = cycle === 1 ? 1.04 : cycle === 2 ? 0.96 : cycle > 2 ? (cycle % 2 ? 1.06 : 0.94) : 1;
       }
-      if (chosen) used.add(chosen.voiceURI);
-      map[spk] = { voice: chosen, pitch };
-      counter++;
+      if (voice) used.add(voice.voiceURI || voice.name);
+      map[p.key] = {voice:voice || null,pitch,gender};
+      index += 1;
     }
     this.voiceMap = map;
   },
-
   resetVoiceMap(){
     this.voiceMap = null;
   },
@@ -463,19 +358,61 @@ function cleanTextForTTS(text, isJa){
 /* ============================================================
    話者収集
 ============================================================ */
-function collectSpeakersFromQuestion(q){
-  const set = new Set(['N','Q']);
-  if (q && q.dialogue) q.dialogue.forEach(d => { if (d.speaker) set.add(d.speaker); });
-  return Array.from(set);
+function normalizeGender(value){
+  const v = String(value || '').trim().toLowerCase();
+  if (/^(f|female|woman|girl|女性|女)$/.test(v)) return 'f';
+  if (/^(m|male|man|boy|男性|男)$/.test(v)) return 'm';
+  return null;
 }
-function collectSpeakersFromAllData(){
-  const set = new Set(['N','Q']);
-  if (state.data && state.data.questions){
-    state.data.questions.forEach(q => {
-      if (q.dialogue) q.dialogue.forEach(d => { if (d.speaker) set.add(d.speaker); });
-    });
+
+function inferSpeakerGender(label){
+  const v = String(label || '').trim().toLowerCase();
+  if (/^(f|f\d+|female|woman|girl|ms|mrs|miss|女性|女)(?:[\s_-]*\d+)?$/.test(v)) return 'f';
+  if (/^(m|m\d+|male|man|boy|mr|sir|男性|男)(?:[\s_-]*\d+)?$/.test(v)) return 'm';
+  if (/^(female|woman|girl|女性|女)[\s:_-]+/.test(v)) return 'f';
+  if (/^(male|man|boy|男性|男)[\s:_-]+/.test(v)) return 'm';
+  if (/[\s(_:-](female|woman|girl|f|女性|女)\)?$/.test(v)) return 'f';
+  if (/[\s(_:-](male|man|boy|m|男性|男)\)?$/.test(v)) return 'm';
+  return null;
+}
+
+function parseSpeakerDescriptor(rawLabel, explicitGender){
+  let label = String(rawLabel || '').trim();
+  let gender = normalizeGender(explicitGender) || inferSpeakerGender(label);
+  let match = label.match(/^(female|woman|girl|女性|女|male|man|boy|男性|男|f|m)[\s:_-]+(.+)$/i);
+  if (match) { gender = gender || normalizeGender(match[1]); label = match[2].trim(); }
+  else {
+    match = label.match(/^(.+?)[\s(_:-]+(female|woman|girl|女性|女|male|man|boy|男性|男|f|m)\)?$/i);
+    if (match) { gender = gender || normalizeGender(match[2]); label = match[1].trim(); }
   }
-  return Array.from(set);
+  return { key:label || String(rawLabel || '').trim(), gender:gender || null };
+}
+
+function collectSpeakersFromQuestion(q){
+  const profiles = new Map([['N', {key:'N',gender:null}]]);
+  (q && Array.isArray(q.dialogue) ? q.dialogue : []).forEach(d => {
+    if (!d || !d.speaker) return;
+    const old = profiles.get(d.speaker);
+    if (!old || (!old.gender && d.gender)) profiles.set(d.speaker, {key:d.speaker,gender:d.gender || null});
+  });
+  return Array.from(profiles.values());
+}
+
+function collectSpeakersFromAllData(){
+  const profiles = new Map([['N', {key:'N',gender:null}]]);
+  if (state.data && Array.isArray(state.data.questions)) state.data.questions.forEach(q => {
+    (q.dialogue || []).forEach(d => {
+      if (!d || !d.speaker) return;
+      const old = profiles.get(d.speaker);
+      if (!old || (!old.gender && d.gender)) profiles.set(d.speaker, {key:d.speaker,gender:d.gender || null});
+    });
+  });
+  return Array.from(profiles.values());
+}
+
+function getSpeakerGender(key){
+  const p = collectSpeakersFromAllData().find(x => x.key === key);
+  return p && p.gender ? p.gender : inferSpeakerGender(key);
 }
 
 /* ============================================================
@@ -538,7 +475,8 @@ function parseNFormat(inputStr){
           const p = line.substring(5).split('|');
           if (p.length >= 2){
             q.dialogue.push({
-              speaker: p[0].trim(),
+              speaker: parseSpeakerDescriptor(p[0], p[3] || '').key,
+              gender: parseSpeakerDescriptor(p[0], p[3] || '').gender,
               text: p[1].trim(),
               ja: p[2] ? p[2].trim() : ""
             });
@@ -556,12 +494,16 @@ function parseNFormat(inputStr){
         } else if (line.startsWith('#EXP:')){
           q.explanation = line.substring(5).trim();
         } else if (line.startsWith('#Q_END:')){
-          if (q.options.length && q.answer !== null) data.questions.push(q);
+          if (!['choice','sort'].includes(q.type) || q.options.length < 2 || q.answer === null) throw new Error('問題データが未完成です。');
+          if (q.type === 'choice' && (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)) throw new Error('正解番号が不正です。');
+          if (q.type === 'sort' && (!Array.isArray(q.answer) || q.answer.length !== q.options.length || q.answer.some(n => !Number.isInteger(n) || n < 0 || n >= q.options.length) || new Set(q.answer).size !== q.options.length)) throw new Error('並べ替えの正解データが不正です。');
+          data.questions.push(q);
           q = null;
         }
       }
     }
-    if (coll) commit();
+    if (coll) throw new Error('SVGまたは表データの終了マーカーがありません。');
+    if (q) throw new Error('問題の #Q_END: がありません。');
     if (!data.questions.length) throw new Error("データがありません。");
     return data;
   } catch(e){
@@ -629,69 +571,10 @@ function renderTableHTML(t){
 }
 
 /* ============================================================
-   認証
-============================================================ */
-function setupAuth(){
-  const loginBtn=$('loginBtn'),guestBtn=$('guestBtn'),userIdInput=$('userIdInput');
-  const showMainUI=(plan,credits)=>{
-    $('loginOverlay').classList.add('opacity-0','pointer-events-none');
-    setTimeout(()=>$('loginOverlay').classList.add('hidden'),350);
-    const pill=$('accountStatusPill');pill.classList.remove('hidden');pill.classList.add('flex');
-    $('logoutBtn').classList.remove('hidden');$('homeBtn').classList.remove('hidden');$('settingsBtn').classList.remove('hidden');
-    $('planDisplay').innerText=String(plan||'Free');$('creditDisplay').innerText=String(credits);
-  };
-  const showLogin=()=>{$('loginOverlay').classList.remove('hidden','opacity-0','pointer-events-none');};
-  const setLoading=busy=>{loginBtn.disabled=busy;loginBtn.textContent=busy?'確認中…':'ログイン';};
-  const failLogin=(title,message)=>{setLoading(false);showLogin();showModal(title,message,false);};
-  const tryLogin=async uid=>{
-    uid=String(uid||'').trim();
-    if(!uid){showModal('入力エラー','IDを入力してください。',false);return;}
-    setLoading(true);
-    const result=await loadUsersCsv();
-    if(!result.ok){
-      let restored=false;
-      if(result.error && navigator.onLine===false) restored=restoreOfflineAccount(uid);
-      if(restored){setLoading(false);persistOfflineAccount();showMainUI(currentAccount.plan,displayCredits());return;}
-      failLogin('データを読み込めません','data/users.csv を読み込めませんでした。ネットワークを確認してください。');return;
-    }
-    const user=result.users.find(u=>u.id===uid);
-    if(!user){failLogin('ログインできません','IDが見つかりません。IDと data/users.csv の内容を確認してください。');return;}
-    currentAccount={...user,mode:'user',remaining:readRemainingCredits(user),offline:false};
-    if(appSettings.autoLogin){try{localStorage.setItem('n_user_id',uid);localStorage.setItem('n_user_mode','user');}catch(e){}}
-    persistOfflineAccount();setLoading(false);showMainUI(currentAccount.plan,displayCredits());
-  };
-  const enterGuest=()=>{
-    const today=localDateKey();
-    let date='',count=0;
-    try{date=localStorage.getItem('n_guest_date')||'';count=parseInt(localStorage.getItem('n_guest_count')||'0',10)||0;}catch(e){}
-    if(date!==today){date=today;count=0;try{localStorage.setItem('n_guest_date',date);localStorage.setItem('n_guest_count','0');}catch(e){}}
-    currentAccount={id:'',plan:'GUEST',isPro:false,credits:Math.max(0,2-count),remaining:Math.max(0,2-count),mode:'guest'};
-    try{localStorage.setItem('n_user_mode','guest');localStorage.removeItem('n_user_id');}catch(e){}
-    showMainUI('GUEST',Math.max(0,2-count)+'回');
-  };
-  let savedMode=null,savedId=null;
-  try{savedMode=localStorage.getItem('n_user_mode');savedId=localStorage.getItem('n_user_id');}catch(e){}
-  if(savedMode==='guest') enterGuest();
-  else if(savedMode==='user' && savedId && appSettings.autoLogin) tryLogin(savedId);
-  loginBtn.addEventListener('click',()=>tryLogin(userIdInput.value));
-  userIdInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryLogin(userIdInput.value);}});
-  guestBtn.addEventListener('click',enterGuest);
-  $('logoutBtn').addEventListener('click',()=>{
-    showModal('ログアウト','ログアウトしますか？',true,()=>{
-      invalidatePlayback();currentAccount=null;
-      try{localStorage.removeItem('n_user_id');localStorage.removeItem('n_user_mode');}catch(e){}
-      showLogin();$('accountStatusPill').classList.add('hidden');$('accountStatusPill').classList.remove('flex');
-      $('logoutBtn').classList.add('hidden');$('homeBtn').classList.add('hidden');$('settingsBtn').classList.add('hidden');userIdInput.value='';
-    });
-  });
-}
-
-/* ============================================================
    設定モーダル
 ============================================================ */
 function openSettings(){
   const m = $('settingsModal'), bg = $('settingsModalBg'), c = $('settingsModalContent');
-  $('settingAutoLogin').checked = !!appSettings.autoLogin;
   $('settingSpeed').value = appSettings.defaultSpeed || 1.0;
   $('settingSpeedVal').innerText = (appSettings.defaultSpeed || 1.0).toFixed(1) + 'x';
   m.classList.remove('hidden'); document.body.classList.add('modal-open'); void m.offsetWidth;
@@ -713,7 +596,6 @@ function initializeApp(){
   if (state.initialized) return;
   state.initialized = true;
   speech.init();
-  setupAuth();
 
   const applySpeed = (val, update) => {
     const n = Math.max(0.7, Math.min(1.8, parseFloat(val) || 1.0));
@@ -739,59 +621,37 @@ function initializeApp(){
     $('settingSpeedVal').innerText = parseFloat(e.target.value).toFixed(1) + 'x';
   });
   $('saveSettingsBtn').addEventListener('click', () => {
-    appSettings.autoLogin = $('settingAutoLogin').checked;
     appSettings.defaultSpeed = parseFloat($('settingSpeed').value) || 1.0;
     saveSettings(appSettings);
     applySpeed(appSettings.defaultSpeed, false);
-    if (!appSettings.autoLogin){
-      try {
-        localStorage.removeItem('n_user_id');
-        localStorage.removeItem('n_user_mode');
-      } catch(e){}
-    }
     closeSettings();
   });
 
-  $('homeBtn').addEventListener('click', () => { if (state.data) resetToStart(); });
+  $('homeBtn').addEventListener('click', resetToStart);
   $('homeFab').addEventListener('click', resetToStart);
 
-  $('startTestBtn').addEventListener('click', () => {
+  $('startTestBtn').addEventListener('click', async () => {
     if (state.isStarting) return;
-    speech.warmup();
     const btn = $('startTestBtn');
-    if (btn.classList.contains('opacity-50')) return;
-
-    let mode = null;
-    try { mode = localStorage.getItem('n_user_mode'); } catch(e){}
-
-    const orig = btn.innerHTML;
+    const original = btn.textContent;
+    let parsed;
+    try { parsed = parseNFormat($('dataInput').value); }
+    catch (error) {
+      showModal('データエラー', error && error.message ? error.message : '問題データを読み取れませんでした。入力形式を確認してください。', false);
+      return;
+    }
     state.isStarting = true;
-    btn.innerHTML = '...';
-    btn.classList.add('opacity-80', 'cursor-not-allowed', 'pointer-events-none');
-
-    const done = () => {
+    btn.disabled = true;
+    btn.textContent = '準備中…';
+    speech.warmup();
+    try { await startTest(parsed); }
+    catch (error) {
+      console.error('startTest failed:', error);
+      showModal('開始できませんでした', '問題の準備中にエラーが発生しました。データを確認して、もう一度お試しください。', false);
+    } finally {
       state.isStarting = false;
-      btn.innerHTML = orig;
-      btn.classList.remove('opacity-80', 'cursor-not-allowed', 'pointer-events-none');
-    };
-
-    // Validate before taking a local credit so malformed data never consumes one.
-    try{parseNFormat($('dataInput').value);}catch(e){done();showModal('データエラー','問題データを解読できません。入力形式を確認してください。',false);return;}
-    if(mode==='guest'){
-      const today=localDateKey();
-      let c=0,date='';
-      try{c=parseInt(localStorage.getItem('n_guest_count')||'0',10)||0;date=localStorage.getItem('n_guest_date')||'';}catch(e){}
-      if(date!==today)c=0;
-      if(c>=2){done();showModal('制限到達','ゲスト利用は1日2回までです。',false);return;}
-      try{localStorage.setItem('n_guest_date',today);localStorage.setItem('n_guest_count',String(c+1));}catch(e){}
-      currentAccount={id:'',plan:'GUEST',isPro:false,credits:2,remaining:Math.max(0,1-c),mode:'guest'};
-      $('creditDisplay').innerText=Math.max(0,1-c)+'回';done();startTest();
-    }else if(currentAccount && currentAccount.mode==='user'){
-      if(!currentAccount.isPro && Number(currentAccount.remaining)<=0){done();showModal('クレジット不足','残りクレジットがありません。管理者にCSVのCredits欄を更新してもらってください。',false);return;}
-      if(!currentAccount.isPro){currentAccount.remaining=Math.max(0,Number(currentAccount.remaining)-1);writeRemainingCredits();}
-      $('creditDisplay').innerText=displayCredits();persistOfflineAccount();done();startTest();
-    }else{
-      done();showModal('ログインしてください','有効なIDでログインするか、ゲストとして試してください。',false);
+      btn.disabled = false;
+      btn.textContent = original;
     }
   });
 
@@ -835,17 +695,14 @@ else initializeApp();
 function validateInput(){
   const v = $('dataInput').value.trim();
   const b = $('startTestBtn');
-  if (v.length > 10) b.classList.remove('opacity-50', 'cursor-not-allowed');
+  const ready = v.length > 10;
+  b.disabled = !ready;
+  if (ready) b.classList.remove('opacity-50', 'cursor-not-allowed');
   else b.classList.add('opacity-50', 'cursor-not-allowed');
 }
 
-async function startTest(){
-  if ($('startTestBtn').classList.contains('opacity-50')) return;
-  try { state.data = parseNFormat($('dataInput').value); }
-  catch(e){
-    showModal('データエラー', '解読失敗。正しいデータか確認してください。', false);
-    return;
-  }
+async function startTest(parsedData){
+  state.data = parsedData || parseNFormat($('dataInput').value);
   invalidatePlayback();
 
   speech.resetVoiceMap();
@@ -987,8 +844,9 @@ function toggleDoubt(){
 }
 
 function navigate(d){
+  if (!state.data) return;
   stopSequence();
-  state.currentQIdx += d;
+  state.currentQIdx = Math.max(0, Math.min(state.data.questions.length - 1, state.currentQIdx + d));
   renderQuestion();
 }
 
@@ -1089,7 +947,7 @@ async function startSequence(){
 function confirmSubmit(){
   const un = state.data.questions.filter(q => {
     if (q.type === 'choice') return state.answers[q.id] === null;
-    return (state.answers[q.id] || []).length === 0;
+    return (state.answers[q.id] || []).length !== q.options.length;
   }).length;
   if (un > 0) showModal('確認', '未解答が ' + un + ' 問あります。採点しますか？', true, submitTest);
   else submitTest();
@@ -1191,7 +1049,7 @@ function openReviewModal(idx, ok){
   currentReviewQ.dialogue.forEach((d, i) => {
     area.appendChild(createScriptLine(d.speaker, d.text, d.ja, 'dia-' + i));
   });
-  area.appendChild(createScriptLine('Q', currentReviewQ.question.text, currentReviewQ.question.ja, 'qt'));
+  area.appendChild(createScriptLine('N', currentReviewQ.question.text, currentReviewQ.question.ja, 'qt'));
 }
 
 function createScriptLine(spk, en, ja, id){
@@ -1201,7 +1059,9 @@ function createScriptLine(spk, en, ja, id){
 
   const b = document.createElement('div');
   b.className = 'w-9 h-9 rounded-full bg-blue-50 text-blue-600 font-bold flex items-center justify-center shrink-0 mt-1 mr-3 border border-blue-100 text-sm';
-  b.innerText = spk;
+  const gender = getSpeakerGender(spk);
+  b.innerText = gender === 'f' ? '♀' : gender === 'm' ? '♂' : '♪';
+  b.title = gender === 'f' ? '女性話者' : gender === 'm' ? '男性話者' : '性別未指定の話者';
 
   const c = document.createElement('div');
   c.className = 'flex-grow p-3.5 rounded-[16px] bg-slate-50 border border-slate-100 spring';
@@ -1217,9 +1077,7 @@ function createScriptLine(spk, en, ja, id){
 
 async function playSingleLine(spk, text, el){
   speech.warmup();
-  if (!speech.voiceMap || !speech.voiceMap[spk]) {
-    speech.buildVoiceMap([spk]);
-  }
+  if (!speech.voiceMap) speech.buildVoiceMap(collectSpeakersFromAllData());
   // No external voice service is used.
   const token = ++state.playToken;
   state.review.isPlaying = false;
@@ -1277,7 +1135,7 @@ async function playReviewAll(){
       x.classList.remove('bg-amber-50', 'border-amber-300');
     });
     if (el && el.children[1]) el.children[1].classList.add('bg-amber-50', 'border-amber-300');
-    if (!(await speech.speak(q.question.text, 'Q', token))) showModal('音声の再生エラー','この端末で音声を開始できませんでした。ページを再読み込みして再試行してください。',false);
+    if (!(await speech.speak(q.question.text, 'N', token))) showModal('音声の再生エラー','この端末で音声を開始できませんでした。ページを再読み込みして再試行してください。',false);
   } finally {
     if (isPlaybackActive(token)){
       state.review.isPlaying = false;
