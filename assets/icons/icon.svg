@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1eaff"/><stop offset="1" stop-color="#dcecff"/></linearGradient><linearGradient id="head" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b82e8"/><stop offset="1" stop-color="#655dc0"/></linearGradient></defs><rect x="3" y="3" width="174" height="174" rx="42" fill="url(#bg)"/><path d="M37 91V78a53 53 0 0 1 106 0v13" fill="none" stroke="#625cb9" stroke-width="12" stroke-linecap="round"/><rect x="27" y="81" width="25" height="48" rx="11" fill="url(#head)"/><rect x="128" y="81" width="25" height="48" rx="11" fill="url(#head)"/><circle cx="90" cy="96" r="49" fill="#fff" stroke="#e1dcff" stroke-width="4"/><ellipse cx="72" cy="93" rx="4.8" ry="6.5" fill="#3e4264"/><ellipse cx="108" cy="93" rx="4.8" ry="6.5" fill="#3e4264"/><ellipse cx="62" cy="108" rx="9" ry="5" fill="#ffbed0" opacity=".8"/><ellipse cx="118" cy="108" rx="9" ry="5" fill="#ffbed0" opacity=".8"/><path d="M80 109q10 12 20 0" fill="none" stroke="#3e4264" stroke-width="3.5" stroke-linecap="round"/><path d="m145 27 5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffbf73"/><circle cx="35" cy="42" r="5" fill="#ffbf73"/><path d="M133 145v-14m0 14a6 6 0 1 1-6 6" fill="none" stroke="#716bc9" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Listening Pro mascot icon">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2fa"/><stop offset=".52" stop-color="#e9eaff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient>
+ <linearGradient id="ear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a99af7"/><stop offset="1" stop-color="#7568d8"/></linearGradient>
+ <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8c80ec"/><stop offset="1" stop-color="#5c55bb"/></linearGradient>
+</defs>
+<rect x="3" y="3" width="174" height="174" rx="43" fill="url(#bg)"/>
+<circle cx="90" cy="91" r="61" fill="#fff" opacity=".56"/>
+<path d="M42 85a48 48 0 0 1 96 0" fill="none" stroke="#6c63c8" stroke-width="12" stroke-linecap="round"/>
+<path d="M50 77 38 57q-4-7 4-10l19 14M130 77l12-20q4-7-4-10l-19 14" fill="#d5c8ff" stroke="#766bd0" stroke-width="4" stroke-linejoin="round"/>
+<rect x="30" y="79" width="25" height="49" rx="12" fill="url(#cup)"/>
+<rect x="125" y="79" width="25" height="49" rx="12" fill="url(#cup)"/>
+<ellipse cx="90" cy="101" rx="43" ry="39" fill="#fff" stroke="#e3e2ff" stroke-width="3"/>
+<ellipse cx="74" cy="99" rx="4.5" ry="6" fill="#444568"/>
+<ellipse cx="106" cy="99" rx="4.5" ry="6" fill="#444568"/>
+<ellipse cx="63" cy="113" rx="8" ry="4.5" fill="#ffb9d0" opacity=".9"/>
+<ellipse cx="117" cy="113" rx="8" ry="4.5" fill="#ffb9d0" opacity=".9"/>
+<path d="M82 115q8 9 16 0" fill="none" stroke="#55527b" stroke-width="3" stroke-linecap="round"/>
+<path d="m142 25 5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#ffbf73"/>
+<circle cx="34" cy="39" r="5" fill="#ffbf73"/>
+<path d="M90 145v10m0-10a6 6 0 1 0-6-6" fill="none" stroke="#8a80df" stroke-width="4" stroke-linecap="round"/>
+</svg>
