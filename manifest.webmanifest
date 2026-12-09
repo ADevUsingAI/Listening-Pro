@@ -1,30 +1,25 @@
 {
   "name": "Listening Pro",
-  "short_name": "Listening Pro",
-  "description": "Listening Pro - static PWA for listening practice, designed for GitHub Pages and mobile Safari.",
-  "start_url": "./index.html",
+  "short_name": "Listening",
+  "description": "ログイン不要・無料・回数制限なしの英語リスニング学習アプリ",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eaf1ff",
   "theme_color": "#dfe9ff",
   "orientation": "portrait",
+  "lang": "ja",
   "icons": [
     {
-      "src": "assets/favicon/icon-standard.svg",
+      "src": "./assets/icons/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/favicon/icon-iphone.svg",
-      "sizes": "180x180",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "assets/favicon/icon-ipad.svg",
-      "sizes": "167x167",
-      "type": "image/svg+xml",
+      "src": "./assets/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
